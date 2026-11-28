@@ -1,8 +1,8 @@
 import { PersonCard, Tag, TextLink } from "@tum.ai/ui-kit";
 import type { Person } from "@/content/event";
 
-// Team: all six in one row on wide screens.
-const teamGrid = "mt-12 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-6";
+// Team: all four in one row on wide screens.
+const teamGrid = "mt-12 grid grid-cols-2 gap-x-6 gap-y-12 lg:grid-cols-4";
 
 function Card({ person, className }: { person: Person; className?: string }) {
   return (
