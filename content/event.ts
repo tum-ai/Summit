@@ -30,7 +30,7 @@ export const hero = {
 // Entries without `src` show their name as text until a logo is added.
 export const partners: LogoItem[] = [
   { name: "OpenAI", src: asset("/logos/openai.svg"), href: "https://openai.com", aspectRatio: 1157.66 / 257.88 },
-  { name: "Rosberg Ventures", href: "https://www.rosbergventures.com" },
+  { name: "Rosberg Ventures", href: "https://rosberg.ventures" },
   { name: "Antler", src: asset("/logos/antler.svg"), href: "https://www.antler.co", aspectRatio: 117 / 28 },
   { name: "Hone", href: "https://hone.com" },
   { name: "Modal", src: asset("/logos/modal.svg"), href: "https://modal.com", aspectRatio: 290 / 49.8582 },
