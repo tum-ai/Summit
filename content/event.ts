@@ -128,7 +128,7 @@ export const people: Person[] = [
   {
     name: "Luis Schmitz",
     byline: "Investor at Headline, TUM alum",
-    roles: ["Judge"],
+    roles: ["Organizer", "Judge"],
     image: asset("/people/Luis.jpg"),
     linkedin: "https://www.linkedin.com/in/luis-schmitz/",
   },
