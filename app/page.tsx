@@ -87,8 +87,8 @@ export default function Page() {
           <Container>
             <SectionHeader
               eyebrow="Agenda"
-              title="Friday 4 to Tuesday 8."
-              lead="It starts Friday with a welcome party at Headline HQ in the Presidio. The hackathon runs at Antler HQ from Saturday 13:00 to Sunday 17:00. After that: office visits, workshops and a VC dinner."
+              title="Friday, Dec 4 to Tuesday, Dec 8."
+              lead="It starts Friday with a welcome party at Headline HQ in the Presidio. The hackathon runs at Antler HQ from Saturday 11:30 to Sunday 13:00, followed by the pitches, the prize ceremony and the afterparty. Then visits to a16z, Attention Engineering and Stanford, and a VC dinner."
             />
             <Agenda days={agenda} />
           </Container>

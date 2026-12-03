@@ -141,18 +141,19 @@ export const universities: LogoItem[] = [
   { name: "Stanford University", src: asset("/logos/unis/stanford.svg"), href: "https://www.stanford.edu", aspectRatio: 640 / 134.11 },
 ];
 
-// Agenda, Friday 4th to Tuesday 8th, placed on the day slots of the printed
-// agenda. `col` is the first slot (1 = morning … 5 = evening), `span` how many
-// it covers. Times only where they are fixed. `hack` marks the hackathon bar:
+// Agenda, Friday Dec 4 to Tuesday Dec 8. Each day is a row of AGENDA_COLS
+// columns in time order: `col` is the first column an item takes, `span` how
+// many. Times only where they are fixed. `hack` marks the hackathon bar:
 // "start" and "end" get a rounded edge on that side, the overnight cut stays square.
-export const agendaSlots = ["Morning", "Lunch", "Afternoon", "Dinner", "Evening"];
+export const AGENDA_COLS = 6;
 
 // Event types, colour-coded in the agenda. The hackathon itself is `hack`.
-export type AgendaKind = "stage" | "visit" | "social";
-export const agendaKinds: { kind: AgendaKind | "hack"; label: string }[] = [
+// "info" (registration, the end) needs no entry in the legend.
+export type AgendaKind = "stage" | "visit" | "social" | "info";
+export const agendaKinds: { kind: Exclude<AgendaKind, "info"> | "hack"; label: string }[] = [
   { kind: "hack", label: "Hackathon" },
   { kind: "stage", label: "On stage" },
-  { kind: "visit", label: "Office visits & workshops" },
+  { kind: "visit", label: "Visits" },
   { kind: "social", label: "Dinners & parties" },
 ];
 
@@ -163,56 +164,93 @@ export type AgendaItem = {
   col: number;
   span?: number;
   hack?: "start" | "end";
-  // Moments inside the hackathon bar, e.g. dinner on Saturday.
-  inside?: { title: string; col: number }[];
+  // Moments inside the hackathon bar, e.g. dinner on Saturday. A `plain` one
+  // is just a note in the bar, not a moment of its own.
+  inside?: { title: string; col: number; plain?: boolean }[];
 };
 export type AgendaDay = { day: string; long: string; items: AgendaItem[] };
 
 export const agenda: AgendaDay[] = [
-  { day: "Fri 4", long: "Friday 4", items: [{ title: "Welcome party at Headline HQ in the Presidio", kind: "social", col: 4, span: 2 }] },
   {
-    day: "Sat 5",
-    long: "Saturday 5",
+    day: "Fri, Dec 4",
+    long: "Friday, Dec 4",
+    items: [{ title: "Welcome party at Headline HQ in the Presidio", kind: "social", col: 5, span: 2 }],
+  },
+  {
+    day: "Sat, Dec 5",
+    long: "Saturday, Dec 5",
     items: [
-      { title: "Opening ceremony & speakers", kind: "stage", time: "10:00", col: 1 },
-      { title: "Challenge presentations", kind: "stage", col: 2 },
+      { title: "Registration", kind: "info", time: "9:00", col: 1 },
+      { title: "Kickoff & speakers", kind: "stage", time: "10:00", col: 2 },
+      { title: "Challenge presentations", kind: "stage", col: 3 },
       {
-        title: "Hacking starts, with tech mentoring",
-        time: "13:00",
-        col: 3,
+        title: "Hacking starts",
+        time: "11:30",
+        col: 4,
         span: 3,
         hack: "start",
-        inside: [{ title: "Dinner & side quest", col: 4 }],
+        inside: [
+          { title: "Dinner & side quest", col: 5 },
+          { title: "Hacking through the night", col: 6, plain: true },
+        ],
       },
     ],
   },
   {
-    day: "Sun 6",
-    long: "Sunday 6",
+    day: "Sun, Dec 6",
+    long: "Sunday, Dec 6",
     items: [
-      { title: "Hacking & tech mentoring", time: "17:00", col: 1, span: 3, hack: "end" },
-      { title: "Prize ceremony", kind: "stage", col: 4 },
-      { title: "Afterparty", kind: "social", col: 5 },
+      { title: "Hacking continues", time: "13:00", col: 1, span: 3, hack: "end" },
+      { title: "Pitches", kind: "stage", col: 4 },
+      { title: "Prize ceremony & afterparty", kind: "social", time: "16:00", col: 5 },
+      { title: "End of Hackathon", kind: "info", time: "18:00", col: 6 },
     ],
   },
   {
-    day: "Mon 7",
-    long: "Monday 7",
+    day: "Mon, Dec 7",
+    long: "Monday, Dec 7",
     items: [
-      { title: "Office visits & workshops", kind: "visit", col: 2, span: 2 },
-      { title: "VC dinner", kind: "social", col: 4 },
+      { title: "Visit to a16z", kind: "visit", time: "12:00", col: 3, span: 2 },
+      { title: "VC dinner", kind: "social", col: 5, span: 2 },
     ],
   },
-  { day: "Tue 8", long: "Tuesday 8", items: [{ title: "Office visits & workshops", kind: "visit", col: 2, span: 3 }] },
+  {
+    day: "Tue, Dec 8",
+    long: "Tuesday, Dec 8",
+    items: [
+      { title: "Visit to Attention Engineering", kind: "visit", col: 2, span: 2 },
+      { title: "Visit to Stanford", kind: "visit", col: 4, span: 2 },
+    ],
+  },
 ];
 
 // Hackathon challenges. `partner` is the name in `partners` above; null is a
-// slot for a partner still to be announced. Challenge and prize stay empty
-// until announced.
-export type Challenge = { partner: string | null; challenge?: string; prize?: string };
+// slot for a partner still to be announced. `title` names the topic and
+// `challenge` sums it up in one sentence; keep those about the same length.
+export type Challenge = { partner: string | null; title?: string; challenge?: string; prize?: string };
 export const challenges: Challenge[] = [
-  { partner: "Cognition" },
-  { partner: "Modal" },
-  { partner: "PangeAI" },
-  { partner: null },
+  {
+    partner: "Cognition",
+    title: "Autonomous F1 racing",
+    challenge: "Build the AI that takes the wheel and races the car around the track on its own.",
+    prize: "Cash and OpenAI credits",
+  },
+  {
+    partner: "Modal",
+    title: "Best use of Modal",
+    challenge: "Build whatever you want, as long as it runs on Modal and makes the most of what it can do.",
+    prize: "Cash, OpenAI credits and $5k in Modal credits for first place",
+  },
+  {
+    partner: "PangeAI",
+    title: "Utopia vs. the Earth",
+    challenge: "Turn any city into the place everyone wants to live, built to survive the worst disasters on record.",
+    prize: "Cash, OpenAI credits and Mac minis for first place",
+  },
+  {
+    partner: "Chalk",
+    title: "Production AI on real data",
+    challenge: "Build an agent, app or prediction on real-world data, with Chalk doing a real job in your stack.",
+    prize: "Cash, OpenAI credits and Nintendo Switches",
+  },
 ];

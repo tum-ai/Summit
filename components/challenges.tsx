@@ -43,7 +43,7 @@ export function Challenges({
         <SectionHeader
           eyebrow="Challenges"
           title="Set by the partners."
-          lead="Each partner sets a challenge for the hackathon, with its own prize. Details follow soon."
+          lead="Each partner sets a challenge for the hackathon, with its own prizes. The full briefs come at the challenge presentations on Saturday."
         />
         {/* One row on wide screens: confirmed partners get the wide columns, open slots a narrow one. */}
         <ul
@@ -68,7 +68,15 @@ export function Challenges({
                 <dl className={`grid ${logo ? "gap-5" : "gap-3 text-sm"}`}>
                   <div>
                     <dt className={logo ? "text-sm text-fg/55" : "text-fg/40"}>Challenge</dt>
-                    <dd className={`mt-1 leading-snug ${logo ? "text-lg" : ""} ${c.challenge ? "" : "text-fg/40"}`}>{c.challenge ?? TBA}</dd>
+                    <dd className={`mt-1 leading-snug ${logo ? "text-lg" : ""} ${c.challenge ? "" : "text-fg/40"}`}>
+                      {/* The topic, then one sentence on it. */}
+                      {c.title && <span className="block font-semibold">{c.title}</span>}
+                      {c.challenge ? (
+                        <span className={c.title ? "mt-1 block text-base text-fg/70" : undefined}>{c.challenge}</span>
+                      ) : (
+                        TBA
+                      )}
+                    </dd>
                   </div>
                   <div>
                     <dt className={logo ? "text-sm text-fg/55" : "text-fg/40"}>Prize</dt>

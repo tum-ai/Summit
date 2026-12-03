@@ -1,16 +1,18 @@
 import type { AgendaDay, AgendaItem, AgendaKind } from "@/content/event";
-import { agendaKinds, agendaSlots } from "@/content/event";
+import { AGENDA_COLS, agendaKinds } from "@/content/event";
 
-const SLOTS = agendaSlots.length;
+// Day label, then the day's columns.
+const COLUMNS = `7rem repeat(${AGENDA_COLS}, minmax(0, 1fr))`;
 
 // Colours come from the city: the hackathon keeps the brand violet, stage moments take the Golden Gate's International Orange,
-// office visits the fog, dinners and parties a warm gold.
+// visits the fog, dinners and parties a warm gold. Registration and the end stay a quiet neutral.
 const tint: Record<AgendaKind, string> = {
   stage: "bg-[#F0502E] text-[#1f0802]",
   visit: "bg-[#C3D2E1] text-[#0d1622]",
   social: "bg-[#EDBB4F] text-[#21170a]",
+  info: "bg-fg/10 text-fg",
 };
-const swatch: Record<AgendaKind | "hack", string> = {
+const swatch: Record<(typeof agendaKinds)[number]["kind"], string> = {
   hack: "bg-violet-600",
   stage: "bg-[#F0502E]",
   visit: "bg-[#C3D2E1]",
@@ -24,7 +26,7 @@ const INSIDE = "bg-[#EDBB4F] text-[#21170a]";
 function barClass(item: AgendaItem) {
   if (item.hack === "start") return `rounded-l-2xl ${HACK}`;
   if (item.hack === "end") return `rounded-r-2xl ${HACK}`;
-  return `rounded-2xl ${tint[item.kind ?? "visit"]}`;
+  return `rounded-2xl ${tint[item.kind ?? "info"]}`;
 }
 
 function Bar({ item }: { item: AgendaItem }) {
@@ -41,7 +43,7 @@ function Bar({ item }: { item: AgendaItem }) {
           {item.inside.map((m) => (
             <p
               key={m.title}
-              className={`justify-self-start rounded-xl px-3 py-1.5 leading-snug ${INSIDE}`}
+              className={`justify-self-start leading-snug ${m.plain ? "px-3" : `rounded-xl px-3 py-1.5 ${INSIDE}`}`}
               style={{ gridColumn: `${m.col - item.col + 1}` }}
             >
               {m.title}
@@ -53,12 +55,6 @@ function Bar({ item }: { item: AgendaItem }) {
       )}
     </div>
   );
-}
-
-// Phones: a bar that covers several slots says where it starts.
-function slotLabel(item: AgendaItem) {
-  const first = agendaSlots[item.col - 1];
-  return (item.span ?? 1) > 1 ? `From ${first.toLowerCase()}` : first;
 }
 
 function Label({ item }: { item: AgendaItem }) {
@@ -96,26 +92,14 @@ export function Agenda({ days }: { days: AgendaDay[] }) {
     <>
       <Legend />
 
-      {/* Wide screens: a timetable, days as rows, the printed agenda's slots as columns. */}
+      {/* Wide screens: a timetable, days as rows, each day running left to right. */}
       <div className="mt-8 hidden lg:block" role="table" aria-label="Agenda">
-        <div
-          role="row"
-          className="grid gap-x-1.5 pb-3 text-sm text-fg/50"
-          style={{ gridTemplateColumns: `6rem repeat(${SLOTS}, minmax(0, 1fr))` }}
-        >
-          <span role="columnheader" />
-          {agendaSlots.map((s) => (
-            <span key={s} role="columnheader" className="px-4">
-              {s}
-            </span>
-          ))}
-        </div>
         {days.map((d) => (
           <div
             key={d.day}
             role="row"
             className="grid items-stretch gap-x-1.5 border-t border-fg/10 py-3"
-            style={{ gridTemplateColumns: `6rem repeat(${SLOTS}, minmax(0, 1fr))` }}
+            style={{ gridTemplateColumns: COLUMNS }}
           >
             <p role="rowheader" className="self-center text-lg">
               {d.day}
@@ -136,10 +120,10 @@ export function Agenda({ days }: { days: AgendaDay[] }) {
               {d.items.flatMap((item) => [
                 <li
                   key={item.title}
-                  className={`flex items-baseline gap-3 rounded-2xl px-4 py-3 ${item.hack ? HACK : tint[item.kind ?? "visit"]}`}
+                  className={`flex items-baseline gap-3 rounded-2xl px-4 py-3 ${item.hack ? HACK : tint[item.kind ?? "info"]}`}
                 >
-                  <span className="w-28 shrink-0 whitespace-nowrap text-sm opacity-60">
-                    {item.hack !== "end" && item.time ? item.time : slotLabel(item)}
+                  <span className="w-12 shrink-0 whitespace-nowrap text-sm tabular-nums opacity-60">
+                    {item.hack !== "end" && item.time}
                   </span>
                   <span className="leading-snug">
                     {item.title}
@@ -147,8 +131,8 @@ export function Agenda({ days }: { days: AgendaDay[] }) {
                   </span>
                 </li>,
                 ...(item.inside ?? []).map((m) => (
-                  <li key={m.title} className={`flex items-baseline gap-3 rounded-2xl px-4 py-3 ${INSIDE}`}>
-                    <span className="w-28 shrink-0 whitespace-nowrap text-sm opacity-60">{agendaSlots[m.col - 1]}</span>
+                  <li key={m.title} className={`flex items-baseline gap-3 rounded-2xl px-4 py-3 ${m.plain ? HACK : INSIDE}`}>
+                    <span className="w-12 shrink-0" />
                     <span className="leading-snug">{m.title}</span>
                   </li>
                 )),
